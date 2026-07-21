@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= announcement.title %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="page detail-page">
+      <div class="page-header">
+        <a href="/">← На головну</a>
+      </div>
+
+      <article class="detail-card">
+        <div class="card-top">
+          <span class="badge"><%= categoryLabels[announcement.category] %></span>
+          <span class="date">Опубліковано: <%= new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(announcement.createdAt)) %></span>
+        </div>
+
+        <h1><%= announcement.title %></h1>
+
+        <div class="meta">
+          <p><strong>Ціна:</strong> <%= announcement.price.toLocaleString('uk-UA') %> грн</p>
+          <p><strong>Контакти:</strong> <%= announcement.contactInfo %></p>
+        </div>
+
+        <div class="description-block">
+          <h2>Опис</h2>
+          <p><%= announcement.description %></p>
+        </div>
+
+        <button id="delete-btn" class="btn btn-danger" type="button">Видалити</button>
+      </article>
+    </main>
+
+    <script>
+      const deleteBtn = document.querySelector('#delete-btn');
+      const announcementId = <%= announcement.id %>;
+
+      if (deleteBtn) {
+        deleteBtn.addEventListener('click', async () => {
+          if (!confirm('Ви впевнені що хочете видалити це оголошення?')) {
+            return;
+          }
+
+          try {
+            const response = await fetch(`/announcements/${announcementId}`, {
+              method: 'DELETE'
+            });
+
+            if (response.ok) {
+              window.location.href = '/';
+            } else {
+              alert('Помилка при видаленні');
+            }
+          } catch (error) {
+            alert('Помилка при видаленні');
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
